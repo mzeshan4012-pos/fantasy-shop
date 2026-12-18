@@ -394,8 +394,9 @@ function ssDel(id){const i=D.ss.find(x=>x.id===id);if(i&&confirm('Delete '+i.nam
 const OST=['Pending','In Progress','Ready','Delivered'],OT=['Bouquet','Customized gift','Personalized gift','Gift hamper','Other'];
 const oPaid=o=>o.pays.reduce((n,p)=>n+p.amt,0),oBal=o=>o.st==='Cancelled'?0:o.total-oPaid(o);
 const payOpts=()=>Object.keys(PAY).map(k=>`<option value="${k}">${PAY[k]}</option>`).join('');
+let ORDALL=false;
 V.ord=function(){
- const L=D.ords.filter(inB),op=L.filter(o=>o.st!=='Delivered'&&o.st!=='Cancelled').sort((a,b)=>a.dd.localeCompare(b.dd)),dn=L.filter(o=>!op.includes(o)).slice(0,20);
+ const L=D.ords.filter(inB),op=L.filter(o=>o.st!=='Delivered'&&o.st!=='Cancelled').sort((a,b)=>a.dd.localeCompare(b.dd)),dnAll=L.filter(o=>!op.includes(o)),dn=ORDALL?dnAll:dnAll.slice(0,20);
  const row=o=>{const nx=OST[OST.indexOf(o.st)+1],act=o.st==='Delivered'||o.st==='Cancelled';
   return`<tr><td>${o.no}</td><td>${E(o.cust)}<br><span class="mut">${E(o.ph)}</span></td><td>${E(o.type)}<br><span class="mut">${E(o.desc).slice(0,60)}</span></td><td class="${!act&&o.dd<tds()?'low':''}">${fd(o.dd)}</td><td>${M(o.total)}</td><td>${M(oPaid(o))}</td><td>${M(oBal(o))}</td><td>${o.st}</td><td>${act?'':`<button class="pri" onclick="nextO('${o.id}')">${nx==='Delivered'?'Deliver':'Move to '+nx}</button> <button onclick="payO('${o.id}')">Add payment</button> ${o.st==='Ready'?`<button onclick="msgO('${o.id}')">Message</button> `:''}<button class="del" onclick="cancelO('${o.id}')">Cancel</button> `}<button onclick="viewO('${o.id}')">Details</button> <button onclick="slipO('${o.id}')">Slip</button></td></tr>`};
  const th='<tr><th>Order</th><th>Customer</th><th>Details</th><th>Delivery</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr>';
@@ -408,7 +409,7 @@ V.ord=function(){
  <div class="row"><span>Order total</span><b id="otl">Rs. 0</b></div><div class="row"><span>Remaining balance</span><b id="obl">Rs. 0</b></div>
  <button class="pri" onclick="saveO()">Save order</button></div>`:'<p class="mut" style="margin-bottom:10px">Choose one branch to take a new order.</p>')+
  `<div class="card sc"><h2>Open orders (by delivery date)</h2><table>${th}${op.map(row).join('')||'<tr><td colspan="9" class="mut">No open orders.</td></tr>'}</table></div>
- <div class="card sc"><h2>Delivered and cancelled (latest 20)</h2><table>${th}${dn.map(row).join('')||'<tr><td colspan="9" class="mut">Nothing yet.</td></tr>'}</table></div>`;
+ <div class="card sc"><h2>Delivered and cancelled (${ORDALL?'all '+dnAll.length:'latest '+dn.length+' of '+dnAll.length})</h2>${dnAll.length>20?`<p><button onclick="ORDALL=!ORDALL;render()">${ORDALL?'Show latest 20 only':'Show all '+dnAll.length}</button></p>`:''}<table>${th}${dn.map(row).join('')||'<tr><td colspan="9" class="mut">Nothing yet.</td></tr>'}</table></div>`;
 };
 function viewO(id){const o=D.ords.find(x=>x.id===id),c=o.ch||{},it=o.total-(c.wrap||0)-(c.pack||0)-(c.dlv||0),R=(a,b)=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`;
  $('#ovw').innerHTML=`<div class="card"><h2>Order ${o.no} – ${o.st}</h2>
